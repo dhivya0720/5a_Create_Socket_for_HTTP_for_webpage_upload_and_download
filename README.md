@@ -16,6 +16,75 @@ To write a PYTHON program for socket for HTTP for web page upload and download
 6.Stop the program
 <BR>
 ## Program 
+server.py
+```
+import socket
+
+s = socket.socket()
+s.bind(('localhost', 8080))
+s.listen(1)
+
+print("Server is waiting for client...")
+
+c, addr = s.accept()
+print("Client connected")
+
+request = c.recv(4096).decode()
+print("Request received")
+    
+response = """HTTP/1.1 200 OK
+Content-Type: text/html
+
+<html>
+<body>
+<h1>Welcome to Computer Networks</h1>
+<p>Webpage downloaded successfully!</p>
+</body>
+</html>
+"""
+
+c.send(response.encode())
+
+print("Webpage sent successfully")
+
+c.close()
+s.close()
+```
+client.py
+```
+import socket
+
+s = socket.socket()
+s.connect(("localhost", 8080))
+
+request = "GET / HTTP/1.1\r\nHost: example.com\r\nConnection: close\r\n\r\n"
+
+s.send(request.encode())
+
+response = b""
+
+while True:
+    data = s.recv(4096)
+    if not data:
+        break
+    response += data
+
+print(response.decode(errors="replace"))
+
+with open("webpage.html", "wb") as f:
+    f.write(response)
+
+print("Webpage downloaded successfully")
+
+s.close()
+import webbrowser
+import os
+
+webbrowser.open("file://" + os.path.abspath("webpage.html"))
+```
 ## OUTPUT
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ce1c0073-6c4f-4ddb-a776-f68dd3800f3d" />
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/d2401eb2-5b85-47f9-86c9-4df0922a22be" />
+
 ## Result
 Thus the socket for HTTP for web page upload and download created and Executed
